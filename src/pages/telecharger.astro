@@ -1,0 +1,49 @@
+---
+import Base from "../layouts/Base.astro";
+import { records, chapterRows, base } from "../lib/site";
+import { dlSizes } from "../lib/textfiles";
+import { areaOf } from "../lib/areas";
+const dl = dlSizes();
+const f = (n: number) => n.toLocaleString("fr-FR");
+const MiB = 1048576;
+const size = (b: number) => (b < MiB ? `${Math.max(1, Math.round(b / 1024))} Ko` : `${String(b / MiB >= 10 ? Math.round(b / MiB) : (b / MiB).toFixed(1)).replace(".", ",")} Mo`);
+const NAME: Record<string, string> = { "1SM": "1ère Bac SM", "2SM": "2ème Bac SM" };
+const sets = Object.keys(dl).map(c => ({ c, S: dl[c], rows: chapterRows(c).flatMap(g => g.rows).filter(r => dl[c].chapters[r.slug]) }));
+---
+<Base title="Télécharger" nav="telecharger/" route="telecharger" levelAware description="Télécharger les énoncés : un PDF par chapitre, texte à imprimer (HTML) et Markdown.">
+  <p class="eyebrow">Tout télécharger</p>
+  <h1>Tout <em>télécharger</em></h1>
+  <p class="lead">Les PDF reprennent les images des énoncés et sont créés dans votre navigateur. Les textes sont des fichiers prêts sur le site.</p>
+  {sets.map(({ c, S, rows }) => (
+    <div data-cls={c} hidden={c === "2SM"}>
+      <div class="bigdl"><div><h2>Toute la {NAME[c]}</h2><p class="small" style="margin:6px 0 0">{f(S.n)} exercices. PDF : {rows.length} fichiers, un par chapitre ({size(S.pdf)} au total, Wi-Fi conseillé). Textes : un seul fichier.</p></div>
+        <div class="acts"><button class="btn primary" type="button" data-pdf-class={c}>PDF · {size(S.pdf)}</button><a class="btn line" href={`${base}textes/${c}-enonces.html`} download>Texte à imprimer · {size(S.html)}</a><span class="mdgrp"><span class="dl-lab">Pour LaTeX / Markdown</span><a class="btn quiet sm" href={`${base}textes/${c}-enonces.md`} download>Markdown · {size(S.md)}</a></span></div></div>
+      <h2>Par <em>chapitre</em></h2>
+      <table class="dlt"><thead><tr><th>Chapitre</th><th class="n">Exercices</th><th style="text-align:right">PDF · Texte à imprimer · Markdown</th></tr></thead><tbody class="reveal">
+        {rows.map((r, i) => { const C = S.chapters[r.slug]; return (
+          <tr style={`--i:${i}`}><td class={`ch a-${areaOf(r.slug)}`}><i class="adot" aria-hidden="true"></i>{r.label}</td><td class="n">{f(C.n)}</td><td><div class="acts">
+            <button class="btn sm primary" type="button" data-pdf-chapter={`${c}/${r.slug}`}>PDF <span>{size(C.pdf)}</span></button>
+            <a class="btn sm line" href={`${base}textes/${c}/${r.slug}.html`} download>HTML <span>{size(C.html)}</span></a>
+            <a class="btn sm quiet" href={`${base}textes/${c}/${r.slug}.md`} download>MD <span>{size(C.md)}</span></a></div></td></tr>); })}
+      </tbody></table>
+    </div>))}
+  <p class="note">Tailles estimées sur les {f(records.length)} exercices (PDF : somme des images JPEG utilisées pour l'export ; texte à imprimer : formules en MathML, sans police à télécharger). <a href={`${base}hors-ligne/`}>Tout garder hors connexion →</a></p>
+  <script>
+    import "../scripts/level";
+    import { loadData } from "../scripts/data";
+    import { chapterPdf, saveBlob } from "../scripts/dlsheet";
+    import { toast } from "../scripts/chrome";
+    const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+    document.addEventListener("click", async ev => {
+      const b = (ev.target as HTMLElement).closest<HTMLButtonElement>("button[data-pdf-chapter],button[data-pdf-class]"); if (!b || b.classList.contains("busy")) return;
+      const [all, meta] = await loadData(); const keep = b.innerHTML; b.classList.add("busy");
+      try {
+        if (b.dataset.pdfChapter) { const [c, s] = b.dataset.pdfChapter.split("/"); saveBlob(await chapterPdf(all, meta, c, s), `${c}-${s}.pdf`); }
+        else { const c = b.dataset.pdfClass!, slugs = Object.keys(meta.dl![c].chapters);
+          for (let i = 0; i < slugs.length; i++) { b.textContent = `${i + 1} / ${slugs.length} chapitres`; saveBlob(await chapterPdf(all, meta, c, slugs[i]), `${c}-${slugs[i]}.pdf`); await wait(450); } }
+        toast(`Fichier prêt : <b>${(window as any).__lastDownload?.name ?? ""}</b>`);
+      } catch (e) { toast("Échec : " + (e as Error).message); }
+      finally { b.classList.remove("busy"); b.innerHTML = keep; }
+    });
+  </script>
+</Base>

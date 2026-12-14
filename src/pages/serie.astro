@@ -1,0 +1,6 @@
+---
+import Base from "../layouts/Base.astro";
+import { base } from "../lib/site";
+---
+<Base title="Exercices" nav="parcourir/"><p>Cette page a été remplacée par <a href={`${base}parcourir/`}>la liste des exercices</a>.</p>
+  <script>document.body.dataset.to = "parcourir/"; import "../scripts/redirect";</script></Base>

@@ -1,0 +1,44 @@
+---
+import Base from "../layouts/Base.astro";
+import { base } from "../lib/site";
+const toc: [string, string][] = [["trouver", "Trouver des exercices"], ["lire", "Lire un exercice"], ["serie", "Construire une série"], ["pdf", "Exporter en PDF"], ["niveaux", "À propos des niveaux"]];
+---
+<Base nav="guide/" title="Guide" description="Comment trouver, lire, sélectionner et exporter les exercices de Math Manti.">
+  <h1>Guide d'<em>utilisation</em></h1>
+  <p class="lead">Math Manti est une banque d'énoncés : on y cherche, on lit, on choisit, puis on exporte. Il n'y a ni compte ni suivi.</p>
+  <nav class="toc" aria-label="Sommaire"><ul>{toc.map(([id, t]) => <li><a href={`#${id}`}>{t}</a></li>)}</ul></nav>
+
+  <h2 id="trouver">Trouver des <em>exercices</em></h2>
+  <ul>
+    <li>Dans <a href={`${base}parcourir/`}>Exercices</a>, cochez des chapitres et des niveaux.</li>
+    <li>La recherche parcourt les énoncés et les chapitres sans tenir compte des accents ni des majuscules.</li>
+    <li>L'ordre peut être par date ou par difficulté, ou aléatoire. Cochez « Limiter à » pour ne garder que les <em>n</em> premiers résultats.</li>
+    <li>Sur l'accueil, « 10 au hasard » tire dix exercices et « Exercice du jour » en propose un par jour.</li>
+  </ul>
+
+  <h2 id="lire">Lire un <em>exercice</em></h2>
+  <ul>
+    <li>Chaque exercice a sa page. « Précédent » et « Suivant » suivent les filtres de la liste d'où vous venez ; les flèches ← et → du clavier font de même.</li>
+    <li>Cliquez sur l'énoncé pour l'agrandir, ou utilisez « Plein écran » pour lire sans le reste de la page (Échap pour quitter).</li>
+  </ul>
+
+  <h2 id="serie">Construire une <em>série</em></h2>
+  <ul>
+    <li>Ajoutez des exercices un par un, ou cliquez sur « Sélectionner les résultats ». La sélection peut mêler plusieurs chapitres.</li>
+    <li>« Voir ma sélection » n'affiche que les exercices choisis. « Copier le lien de la sélection » la partage.</li>
+    <li>« Copier le lien » partage la liste filtrée.</li>
+  </ul>
+
+  <h2 id="pdf">Exporter en <em>PDF</em></h2>
+  <ul>
+    <li>Exportez les résultats ou la sélection, dans l'ordre de votre choix, avec ou sans page de titre. Titre et sous-titre sont facultatifs et ne s'affichent que sur la page de titre.</li>
+    <li>Sur la page d'un exercice, téléchargez-le seul en image ou en PDF d'une page.</li>
+    <li>Le PDF est fabriqué dans votre navigateur : rien n'est envoyé.</li>
+  </ul>
+
+  <h2 id="niveaux">À propos des <em>niveaux</em></h2>
+  <p>Simple, Moyen et Difficile sont des estimations, pas des notes officielles.</p>
+
+  <p><a href={base+"couverture/"}>Ressources disponibles par chapitre</a></p>
+  <p class="small"><a href={`${base}hors-ligne/`}>Utiliser le site hors connexion</a></p>
+</Base>

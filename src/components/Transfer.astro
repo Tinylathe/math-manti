@@ -1,0 +1,34 @@
+---
+interface Props {ids:string[];label:string}
+const {ids,label}=Astro.props;
+---
+<div class="transfer noprint" data-ids={ids.join(",")}>
+  <button class="btn" data-transfer>{label}</button>
+  <div hidden>
+    <p>La feuille contient déjà des exercices. Ajouter garde leur ordre et ignore les doublons.</p>
+    <button class="btn quiet" data-append>Ajouter</button>
+    <button class="btn quiet" data-replace>Remplacer</button>
+  </div>
+</div>
+<script>
+  import {BASE,IDX,loadData} from "../scripts/data";
+  import {scopeFromSearch,withScope} from "../lib/classScope";
+  import {validIds} from "../lib/devoir";
+  document.addEventListener("click",async ev=>{
+    const button=(ev.target as HTMLElement).closest("button");
+    const panel=button?.closest<HTMLElement>("[data-ids]");
+    if(!button||!panel||!panel.dataset.ids)return;
+    const cls=scopeFromSearch(location.search);
+    const [all]=await loadData();
+    const index=new Map(all.map(e=>[e.id,e]));
+    const old=validIds((new URLSearchParams(location.hash.slice(1)).get("sel")||"").split(","),index,cls);
+    const ids=validIds(panel.dataset.ids.split(","),index,cls);
+    if(!ids.length)return;
+    if(old.length&&button.hasAttribute("data-transfer")){
+      panel.querySelector("div")!.hidden=false;
+      panel.querySelector<HTMLButtonElement>("[data-append]")!.focus();return;
+    }
+    const next=button.hasAttribute("data-append")?[...new Set([...old,...ids])]:ids;
+    location.href=withScope(BASE+"feuille/"+IDX,cls)+"#sel="+next.join(",");
+  });
+</script>

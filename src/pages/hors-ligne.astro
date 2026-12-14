@@ -1,0 +1,25 @@
+---
+import Base from "../layouts/Base.astro";
+import { base, inClass } from "../lib/site";
+---
+<Base nav="hors-ligne/" title="Utiliser hors connexion" description="Télécharger le site sur l'appareil pour le consulter sans connexion.">
+  <nav class="crumbs noprint" aria-label="Fil d'Ariane"><a href={base}>Accueil</a><span>›</span>Hors connexion</nav>
+  <h1>Utiliser <em>hors connexion</em></h1>
+  <p class="lead">Téléchargez une fois avec une connexion, puis cherchez, lisez et exportez sans internet. Rien n'est envoyé : les fichiers restent dans le navigateur de cet appareil, et seulement si vous touchez un bouton de cette page.</p>
+  <p class="small" id="hl-state" role="status" aria-live="polite"></p>
+  <div class="offsteps" id="hl-steps">
+    <div class="step" id="st-site"><span class="num">1</span><div><h3>Le site et tous les textes</h3><p id="hl-s1">Pages, recherche et texte français de chaque exercice : suffit pour lire et chercher sans connexion.</p><span class="sz" id="sz-site"></span> · <span class="state" id="state-site">Vérification…</span></div><button class="btn act primary" type="button" id="hl-site">Télécharger</button><div class="bar"><i></i></div></div>
+    <div hidden={!inClass("2SM").length} style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:6px 0 0"><span class="small">Images pour :</span>
+      <div class="segc" id="offcls" role="group" aria-label="Niveau des images"><button type="button" data-k="1SM" aria-pressed="true">1ère Bac</button><button type="button" data-k="2SM" aria-pressed="false">2ème Bac</button><button type="button" data-k="all" aria-pressed="false">Les deux</button><i class="pill" aria-hidden="true"></i></div></div>
+    <div class="step" id="st-img"><span class="num">2</span><div><h3>Images des exercices</h3><p id="hl-s2">Les énoncés au format WebP.</p><span class="sz" id="sz-img"></span> · <span class="state" id="state-img">Non téléchargé</span></div><button class="btn act line" type="button" id="hl-img" disabled>Télécharger</button><div class="bar"><i></i></div></div>
+    <div class="step" id="st-pdf"><span class="num">3</span><div><h3>Images pour l'export PDF</h3><p id="hl-s3">Seulement pour créer des PDF sans connexion.</p><span class="sz" id="sz-pdf"></span> · <span class="state" id="state-pdf">Non téléchargé</span></div><button class="btn act quiet" type="button" id="hl-pdf" disabled>Télécharger</button><div class="bar"><i></i></div></div>
+    <div><button class="btn quiet" type="button" id="hl-rm" hidden>Tout supprimer de cet appareil</button></div>
+  </div>
+  <h2>Bon à <em>savoir</em></h2>
+  <ul class="know">
+    <li>Les images déjà téléchargées ne sont pas retéléchargées.</li>
+    <li>Pour mettre à jour la copie hors ligne, revenez sur cette page avec Internet et relancez le téléchargement.</li>
+    <li>Le « texte à imprimer » (HTML) se télécharge depuis la page <a href={`${base}telecharger/`}>Télécharger</a> ; les fichiers Markdown sont inclus dans l'étape 1.</li>
+  </ul>
+  <script>import "../scripts/hors-ligne";</script>
+</Base>

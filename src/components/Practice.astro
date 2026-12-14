@@ -1,0 +1,18 @@
+---
+import {base} from "../lib/site";
+import {checked,type References} from "../lib/catalogue";
+import type {Scope} from "../lib/classScope";
+import {areaOf} from "../lib/areas";
+interface Props {order?:string[];cls:Scope;refs:References;section:string;slug:string}
+const {cls,refs,section,slug}=Astro.props;
+const rows=checked(cls,refs);
+const ids=(Astro.props.order??rows.map(r=>r.id)).join(",");
+const from="?"+new URLSearchParams({c:cls,collection:section,serie:slug,ids});
+---
+{rows.length > 0 && <ol class="practice">
+  {rows.map(r=><li class={"a-"+areaOf(r.lessons[0])}>
+    <a data-practice href={base+"ex/"+r.id+"/?from="+encodeURIComponent(from)}><bdi class="id" dir="ltr">{r.id}</bdi> · {r.chapter} <span class={"lv lv-"+r.level}>{r.level}</span></a>
+    <button class="btn sm quiet" data-pick={r.id} type="button">Ajouter à ma feuille</button>
+  </li>)}
+</ol>}
+<script>import "../scripts/practice";</script>

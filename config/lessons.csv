@@ -1,0 +1,56 @@
+class,slug,label,order,legacy_topic,group
+1SM,logique,Logique,1,,blue
+1SM,ordre,Ordre dans R et calcul algébrique,4,,blue
+1SM,ensembles,Ensembles,2,Ensembles,blue
+1SM,applications,Applications,3,Applications,blue
+1SM,fonctions,Généralités sur les fonctions,5,Fonctions,violet
+1SM,suites,Suites numériques,6,Suites,violet
+1SM,barycentre,Barycentre,11,,orange
+1SM,produit-scalaire,Produit scalaire et cercle,12,,orange
+1SM,trigonometrie,Calcul trigonométrique,10,,orange
+1SM,rotation,Rotation et transformations,13,,orange
+1SM,limites,Limites,7,,violet
+1SM,derivation,Dérivation,8,,violet
+1SM,etude-fonctions,Étude de fonctions,9,,violet
+1SM,arithmetique,Arithmétique dans Z,14,,teal
+1SM,espace,Géométrie dans l'espace,16,,orange
+1SM,denombrement,Dénombrement,15,,teal
+1SC,logique,Logique,1,,
+1SC,ordre,Ordre dans R et calcul algébrique,1.5,,
+1SC,fonctions,Généralités sur les fonctions,2,,
+1SC,suites,Suites numériques,3,,
+1SC,barycentre,Barycentre,4,,
+1SC,produit-scalaire,Produit scalaire et cercle,5,,
+1SC,trigonometrie,Calcul trigonométrique,6,,
+1SC,rotation,Rotation,7,,
+1SC,limites,Limites,8,,
+1SC,derivation,Dérivation,9,,
+1SC,etude-fonctions,Étude de fonctions,10,,
+1SC,espace,Géométrie dans l'espace,11,,
+2PC,continuite,Limites et continuité,1,,
+2PC,derivabilite,Dérivabilité,2,,
+2PC,suites,Suites numériques,3,,
+2PC,etude-fonctions,Étude de fonctions,4,,
+2PC,logarithme,Fonctions logarithmes,5,,
+2PC,exponentielle,Fonctions exponentielles,6,,
+2PC,complexes,Nombres complexes,7,,
+2PC,integrales,Primitives et calcul intégral,8,,
+2PC,equations-diff,Équations différentielles,9,,
+2PC,probabilites,Probabilités,10,,
+2PC,espace,Géométrie dans l'espace,11,,
+2PC,probleme,Problème d'analyse (synthèse),12,,
+2SM,complexes-1,Nombres complexes – Partie 1,1,,algebre
+2SM,structures,Structures algébriques,2,,algebre
+2SM,espaces-vectoriels,Espaces vectoriels,3,,algebre
+2SM,continuite,Limites et continuité,4,,analyse
+2SM,suites,Suites numériques,5,,analyse
+2SM,derivation,Dérivation et étude des fonctions,6,,analyse
+2SM,logarithme,Fonctions logarithmiques,7,,analyse
+2SM,exponentielle,Fonctions exponentielles,8,,analyse
+2SM,primitives,Fonctions primitives,9,,analyse
+2SM,integrales,Calcul intégral,10,,analyse
+2SM,equations-diff,Équations différentielles,11,,analyse
+2SM,complexes-2,Nombres complexes – Partie 2 : applications géométriques,12,,geometrie
+2SM,arithmetique,Arithmétique dans Z,13,,arithmetique-denombrement
+2SM,denombrement,Dénombrement,14,,arithmetique-denombrement
+2SM,probabilites,Calcul des probabilités,15,,arithmetique-denombrement

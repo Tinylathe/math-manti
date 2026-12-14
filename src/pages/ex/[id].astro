@@ -1,0 +1,70 @@
+---
+import "katex/dist/katex.min.css";
+import Base from "../../layouts/Base.astro";
+import { records, lessonLabel, base, docHasYear, showDriveLinks, REPORT_EMAIL, webpSize } from "../../lib/site";
+import { renderMdMath } from "../../lib/mdmath.js";
+import { toPlain } from "../../lib/plain.js";
+import { LEVEL_LABEL } from "../../lib/levels";
+import { areaOf, AREA_LABEL } from "../../lib/areas";
+export function getStaticPaths() { return records.map(r => ({ params: { id: r.id }, props: { r } })); }
+const { r } = Astro.props;
+const html = r.text ? renderMdMath(r.text) : "";
+const lesson = lessonLabel(r.classes[0], r.lessons[0]);
+const area = areaOf(r.lessons[0]);
+const year = r.yearLabel ?? "Date inconnue";
+const lab = r.translated ? ["Original (arabe)", "Traduction"] : ["Image", "Texte"];
+const origSrc = r.translated ? r.original : r.image;
+const od = r.translated && r.original ? webpSize(r.original) : r.iw ? { w: r.iw, h: r.ih } : null;
+const ic = (p: string) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const textJson = JSON.stringify({ md: r.text, plain: toPlain(r.text, false) }).replace(/</g, "\\u003c");
+---
+<Base route="ex" nav="parcourir/" title={`Exercice ${r.id} – ${lesson}`} description={`${lesson}, niveau ${LEVEL_LABEL[r.level]} — ${r.document}${r.yearLabel && !docHasYear(r.document) ? " (" + r.yearLabel + ")" : ""}. ${r.credit}.`}>
+  <nav class="crumbs noprint" aria-label="Fil d'Ariane"><a href={base} data-lv>Accueil</a><span>›</span><a class={`cur a-${area}`} href={`${base}parcourir/?l=${r.lessons[0]}`} id="crumb-list" data-carry><i class="adot" aria-hidden="true"></i>{lesson}</a></nav>
+  <div class="exhead">
+    <h1><span class="sr">Exercice </span><span class="id">{r.id}</span></h1>
+    <span class={`lv lv-${r.level}`}>{LEVEL_LABEL[r.level]}</span>
+    <div class="pn noprint">
+      <a class="btn sm quiet" id="prev" href="#" aria-keyshortcuts="ArrowLeft">←<span class="sr"> Précédent</span></a>
+      <span class="pos" id="pos">{r.id}</span>
+      <a class="btn sm quiet" id="next" href="#" aria-keyshortcuts="ArrowRight"><span class="sr">Suivant </span>→</a>
+    </div>
+  </div>
+  <div class="readb" data-tr={r.translated ? "1" : "0"}>
+    <div class="vbhold" id="vbhold"><div class="viewbar" id="viewbar">
+      <div class="segc" id="vswitch" role="radiogroup" aria-label="Version de l'énoncé">
+        <button type="button" role="radio" data-v="orig" aria-checked={String(!r.translated)}>{lab[0]}</button><button type="button" role="radio" data-v="fr" aria-checked={String(r.translated)}>{lab[1]}</button><button type="button" role="radio" class="both" data-v="both" aria-checked="false">Côte à côte</button><i class="pill" aria-hidden="true"></i>
+      </div>
+      <div class="acts">
+        <div class="menuwrap"><button class="btn sm quiet" type="button" id="copy-text" aria-haspopup="menu" aria-expanded="false" aria-label="Copier le texte"><Fragment set:html={ic('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>')} /><span class="lbl">Copier</span></button></div>
+        <button class="btn sm primary" type="button" id="dl" aria-label="Télécharger" data-id={r.id}><Fragment set:html={ic('<path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/>')} /><span class="lbl">Télécharger</span></button>
+      </div>
+    </div></div>
+    <p class="kind" id="kind"></p>
+    <div class="panes" id="panes">
+      <div class="pane" data-pane="orig" aria-hidden={r.translated ? "true" : "false"}><p class="pane-h">{lab[0]}</p>
+        {origSrc && od
+          ? <div class="sheet" id="sheet" title="Toucher pour agrandir"><img id="img" src={`${base}${origSrc}`} width={od.w} height={od.h} alt={`Énoncé ${r.translated ? "arabe original" : "original"} de l'exercice ${r.id} (${lesson}), ${r.document}`} lang={r.translated ? "ar" : undefined} /></div>
+          : <p class="empty">L'image de cet énoncé n'est pas disponible{r.pdfLocal ? " : ouvrez le PDF source" : ""}.</p>}
+      </div>
+      <div class="pane" data-pane="fr" aria-hidden={r.translated ? "false" : "true"}><p class="pane-h">{lab[1]}</p><article class="tr-text" lang="fr" aria-label="Énoncé en français" set:html={html} /></div>
+    </div>
+    <p class="swipehint" aria-hidden="true">Glisser ← → : exercice précédent ou suivant</p>
+    <div class="bacts noprint"><button class="btn primary" type="button" id="add">Ajouter à ma feuille</button><span class="small" id="sel-n"></span></div>
+    <details class="exmore noprint"><summary>Détails de l'exercice</summary>
+      <dl class="kv"><dt>Chapitre</dt><dd><span class={`a-${area} ch`}>{lesson}</span> · {AREA_LABEL[area]}</dd><dt>Niveau</dt><dd><span class={`lv lv-${r.level}`}>{LEVEL_LABEL[r.level]}</span></dd><dt>Année</dt><dd>{year}</dd><dt>Document</dt><dd>{r.document} · {r.label}</dd>{r.credit && <><dt>Crédit</dt><dd>{r.credit}</dd></>}{r.translated && <><dt>Langue</dt><dd>Original en arabe, traduit en français{r.doubtful && " · passage douteux [?]"}</dd></>}</dl>
+      <div class="moreacts">
+        <button class="btn sm quiet" type="button" id="zoom">Agrandir</button>
+        <button class="btn sm quiet" type="button" id="copy">Copier le lien</button>
+        <button class="btn sm quiet" type="button" id="focus">Plein écran</button>
+        <a class="btn sm quiet" id="back" href={`${base}parcourir/`} data-carry>Retour à la liste</a>
+        {r.pdfLocal && <a class="btn sm quiet" href={`${base}${r.pdfLocal}${r.pdfPage ? `#page=${r.pdfPage}` : ""}`}>Document source (PDF)</a>}
+        {REPORT_EMAIL && <a class="btn sm quiet" id="report" href={`mailto:${REPORT_EMAIL}?subject=${encodeURIComponent("Signalement : exercice " + r.id)}&body=${encodeURIComponent("Exercice : " + r.id + "\n\nProblème constaté :\n")}`}>Signaler un problème</a>}
+        {showDriveLinks && r.driveLink && <a class="btn sm quiet" href={r.driveLink} rel="noopener noreferrer">Fichier d'origine ↗</a>}
+      </div>
+      <p class="small" id="copy-msg" role="status" aria-live="polite"></p>
+    </details>
+  </div>
+  <script type="application/json" id="ex-text" set:html={textJson} />
+  <script define:vars={{ id: r.id, cls: r.classes[0], tr: r.translated, lesson, lv: r.level }}>window.__EX_ID = id; window.__EX = { id, cls, tr, lesson, lv };</script>
+  <script>import "../../scripts/exview";</script>
+</Base>

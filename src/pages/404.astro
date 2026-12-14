@@ -1,0 +1,13 @@
+---
+import Base from "../layouts/Base.astro";
+import { base } from "../lib/site";
+---
+<Base title="Page introuvable" forceNoindex={true}>
+  <h1>Page <em>introuvable</em></h1>
+  <p class="lead">Cette adresse ne correspond à aucune page ni à aucun exercice.</p>
+  <div class="row-actions">
+    <a class="btn primary" href={base}>Retour à l'accueil</a>
+    <a class="btn" href={`${base}parcourir/`}>Parcourir les exercices</a>
+    <a class="btn quiet" href={`${base}guide/`}>Guide</a>
+  </div>
+</Base>

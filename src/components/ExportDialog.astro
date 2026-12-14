@@ -1,0 +1,27 @@
+---
+import { ORDER_LABEL } from "../lib/order";
+---
+<dialog id="export-dlg" aria-labelledby="export-title">
+  <form method="dialog" id="export-form">
+    <h2 id="export-title">Exporter en PDF</h2>
+    <p class="small" id="export-count" style="margin:0"></p>
+    <fieldset>
+      <legend>Options</legend>
+      <label class="o"><input type="checkbox" name="title" checked /> Page de titre (chapitres et niveaux)</label>
+      <label class="o" for="doc-title" style="display:block;min-height:0">Titre (facultatif, 80 caractères)
+        <input type="text" id="doc-title" name="doc-title" maxlength="80" placeholder="Série d'exercices – Bac maths" style="width:100%;margin-top:4px" /></label>
+      <label class="o" for="doc-subtitle" style="display:block;min-height:0">Sous-titre (facultatif, 120 caractères)
+        <input type="text" id="doc-subtitle" name="doc-subtitle" maxlength="120" style="width:100%;margin-top:4px" /></label>
+      <p class="small" style="margin:0">Le titre et le sous-titre s'affichent sur la page de titre : ils sont ignorés si elle est décochée.</p>
+      <label class="o" for="export-order">Ordre
+        <select name="order" id="export-order">{Object.entries(ORDER_LABEL).map(([k, v]) => <option value={k}>{v}</option>)}</select></label>
+    </fieldset>
+    <p class="small">Généré dans votre navigateur (A4, aucun envoi). Un exercice n'est jamais coupé entre deux pages .</p>
+    <div class="progressbar" hidden id="export-bar"><i></i></div>
+    <p class="msg" id="export-msg" role="status" aria-live="polite"></p>
+    <div class="row-actions" style="justify-content:flex-end">
+      <button class="btn quiet" value="cancel" type="submit">Fermer</button>
+      <button class="btn primary" type="button" id="export-go">Générer le PDF</button>
+    </div>
+  </form>
+</dialog>

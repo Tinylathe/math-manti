@@ -1,0 +1,6 @@
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/ex/*.webp
+  Cache-Control: public, max-age=86400, must-revalidate
+/ex-pdf/*
+  Cache-Control: public, max-age=86400, must-revalidate

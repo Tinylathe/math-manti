@@ -1,0 +1,33 @@
+---
+import Base from "../layouts/Base.astro";
+import { isPublic, showDriveLinks, cfg, records, base, SITE_NAME, SITE_SUBTITLE } from "../lib/site";
+const credit = new Map<string, number>();
+records.forEach(r => credit.set(r.credit || cfg.TEXTS.creditSite, (credit.get(r.credit || cfg.TEXTS.creditSite) || 0) + 1));
+const teachers = [...credit].filter(([k]) => /^Proposé par/.test(k)).sort((a, b) => a[0].localeCompare(b[0]));
+const translated = records.filter(r => r.translated).length;
+const withPdf = records.some(r => r.pdfLocal);
+const bySource = new Map<string, number>();
+records.forEach(r => bySource.set(r.source || "—", (bySource.get(r.source || "—") || 0) + 1));
+const links: string[] = cfg.SOURCE_LINKS;
+---
+<Base nav="a-propos/" title="À propos / Mentions" description="Sources et niveaux des exercices d’exemple.">
+  <h1>À propos / Mentions</h1>
+  <p class="lead">{SITE_NAME} regroupe {records.length} énoncés (sans corrigés) de mathématiques de 1ère Bac SM. {SITE_SUBTITLE}.</p>
+  <h2><em>Sources</em></h2>
+  {links.length > 0 && <><p>Les documents viennent de ces pages :</p>
+  <ul>{links.map((l: string) => <li><a href={l} rel="noopener">{l.replace("https://", "")}</a></li>)}</ul></>}
+  <p>Chaque exercice indique son document d'origine, sa source et son crédit{showDriveLinks ? ", avec un lien vers le fichier d'origine sur Google Drive" : ""}{withPdf ? (showDriveLinks ? " et " : ", avec un lien ")+"vers la copie du PDF hébergée sur ce site" : ""}.</p>
+  <table class="plain"><caption class="small">Exercices par source</caption><tbody>{[...bySource].sort((a, b) => b[1] - a[1]).map(([k, n]) => <tr><td>{k}</td><td>{n}</td></tr>)}</tbody></table>
+  <h2><em>Crédits</em></h2>
+  {teachers.length > 0 && <p>Enseignants cités par leur nom lorsque la feuille le mentionne : {teachers.map(([k, n]) => `${k.replace("Proposé par ", "")} (${n})`).join(", ")}.</p>}
+  <table class="plain"><caption class="small">Répartition des crédits</caption><tbody>{[...credit].sort((a, b) => b[1] - a[1]).map(([k, n]) => <tr><td>{k}</td><td>{n}</td></tr>)}</tbody></table>
+  {translated > 0 && <><h2>Exercices traduits de <em>l'arabe</em></h2>
+  <p>{translated} exercices, issus de feuilles en arabe, ont été traduits en français pour ce site (badge « traduit de l'arabe »). Les passages douteux de l'original sont signalés par [?]. La traduction n'est pas officielle ; l'image de l'énoncé arabe d'origine reste consultable sur la fiche.</p></>}
+  <h2><em>Niveaux</em></h2>
+  <p>Les niveaux Simple / Moyen / Difficile sont des estimations (contenu et longueur de l'énoncé), pas des notes officielles.</p>
+  {isPublic && <><h2><em>Autorisation</em></h2><p>{cfg.PERMISSION_NOTE}.</p></>}
+  {cfg.CONTACT && <><h2>Corrections et demande de <em>retrait</em></h2>
+    <p>Pour signaler une erreur (énoncé, crédit, niveau) ou demander le retrait d'un exercice ou d'un document : <a href={`mailto:${cfg.CONTACT}`}>{cfg.CONTACT}</a>. Indiquez l'identifiant de l'exercice.</p></>}
+  <p><a href={base+"guide/"}>Guide d’utilisation</a> · <a href={base+"hors-ligne/"}>Utiliser le site hors ligne</a></p>
+  <p class="small"><a href={base}>← Retour à l'accueil</a></p>
+</Base>

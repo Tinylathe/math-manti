@@ -1,0 +1,70 @@
+---
+import "../styles/global.css";
+import { isPublic, noindex, cfg, base, inClass, SITE_NAME, SITE_BRAND, siteUrl } from "../lib/site";
+interface Props { route?: string; title: string; description?: string; nav?: string; canonical?: string; forceNoindex?: boolean; levelAware?: boolean }
+const { route = "", title, description = cfg.SITE_DESCRIPTION, nav = "", canonical, forceNoindex = false, levelAware = false } = Astro.props;
+const needsExercises = levelAware && !["dictionnaire/", "methodes/", "atlas/", "couverture/"].includes(nav);
+const main = [["", "Recherche"], ["parcourir/", "Exercices"], ["dictionnaire/", "Bibliothèque"], ["feuille/", "Ma feuille"], ["telecharger/", "Télécharger"]];
+const more: [string, string, string][] = [["parcours/", "Révision", "Parcours et défis de la semaine"], ["professeur/", "Espace professeur", "Devoirs et versions A, B, C"], ["outils/", "Outils", "Outils de calcul, hors connexion"], ["guide/", "Guide", "Comment utiliser le site"], ["a-propos/", "À propos", "Sources, crédits et niveaux"], ["hors-ligne/", "Hors connexion", "Tout garder sur cet appareil"]];
+const scoped = ["", "dictionnaire/", "chapitres/", "parcourir/", "feuille/", "telecharger/"];   // links that carry the chosen level (?c=)
+const ic = (p: string, w = 22) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const tabs: [string, string, string][] = [["", "Recherche", ic('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>')], ["chapitres/", "Chapitres", ic('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>')], ["feuille/", "Ma feuille", ic('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>')], ["telecharger/", "Télécharger", ic('<path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/>')]];
+const moreActive = nav==="defis/" || more.some(m => m[0] === nav);
+const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
+const canon = isPublic && siteUrl ? `${siteUrl}${canonical ?? Astro.url.pathname}` : null;
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style is:inline>@view-transition{navigation:auto}</style>
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  {(noindex || forceNoindex) && <meta name="robots" content="noindex,nofollow" />}
+  {canon && <link rel="canonical" href={canon} />}
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+</head>
+<body data-base={base} data-route={route || undefined} data-level-aware={levelAware ? "1" : undefined}>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href={base} data-lv><svg class="sigma" viewBox="0 0 28 28" width="30" height="30" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="7" fill="var(--accent)"/><path d="M19 8.5H9.5L15 14l-5.5 5.5H19" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bname">{SITE_BRAND}</span></a>
+      <div class="lvl" role="group" aria-label="Niveau"><a href={base} data-lvl="1SM" aria-current="true">1ère Bac<span class="x">&nbsp;SM</span></a><a href={`${base}?c=2SM`} data-lvl="2SM">2ème Bac<span class="x">&nbsp;SM</span></a></div>
+      <div class="header-links">
+        <nav class="main" aria-label="Navigation principale">
+          {main.map(([href, label]) => <a href={base + href} data-lv={scoped.includes(href) ? "" : undefined} data-carry={href === "parcourir/" ? "" : undefined} data-sel={["feuille/","dictionnaire/"].includes(href) ? "" : undefined} aria-current={(nav===href || (href==="dictionnaire/"&&["atlas/","methodes/"].includes(nav)))?"page":undefined}>{label}{href === "feuille/" && <span class="badge" data-n="0"></span>}</a>)}
+        </nav>
+        <div class="menuwrap nav-more">
+          <button class="more-trigger" type="button" id="morebtn" aria-haspopup="menu" aria-expanded="false" aria-label="Plus" aria-controls="moremenu" data-active={moreActive ? "" : undefined}>
+            <span class="lbl">Plus</span>
+            <svg class="chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="dots" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>
+          </button>
+          <div class="menu" role="menu" id="moremenu" hidden>
+            <a role="menuitem" class="phone-only" data-lv href={`${base}parcourir/`}>Exercices<small>Tous les exercices, filtres et ordre</small></a>
+            <a role="menuitem" class="phone-only" data-lv data-sel href={base+"dictionnaire/"}>Bibliothèque<small>Dictionnaire, méthodes et Atlas</small></a>
+            {more.map(([href, label, sub]) => <a role="menuitem" data-lv={!["outils/","guide/","a-propos/","hors-ligne/"].includes(href)} data-sel href={base + href} aria-current={nav === href ? "page" : undefined}>{label}<small>{sub}</small></a>)}
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main id="contenu" class="wrap">{needsExercises && !inClass("2SM").length ? <>
+    <section data-cls="2SM" hidden>
+      <h1>2ème Bac <em>SM</em></h1>
+      <p class="lead">Cette version ne contient pas d’exercices de 2ème Bac. Vous pouvez consulter les notions et les méthodes de ce niveau.</p>
+      <p class="row-actions"><a class="btn" href={base+"dictionnaire/?c=2SM"}>Bibliothèque de 2ème Bac</a><a class="btn quiet" href={base}>Exemples de 1ère Bac</a></p>
+    </section>
+    <div data-cls="1SM"><slot /></div>
+  </> : <slot />}</main>
+  <nav class="tabbar" aria-label="Navigation du téléphone">
+    {tabs.map(([href, label, icon]) => <a href={base + href} data-lv data-sel={href === "feuille/" ? "" : undefined} aria-current={nav === href ? "page" : undefined}><Fragment set:html={icon} /><span>{label}</span>{href === "feuille/" && <span class="badge" data-n="0"></span>}</a>)}
+  </nav>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script>import "../scripts/level"; import "../scripts/chrome";</script>
+</body>
+</html>

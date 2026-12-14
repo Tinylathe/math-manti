@@ -1,0 +1,22 @@
+{
+  "SITE_VISIBILITY": "private",
+  "PERMISSION_NOTE": "",
+  "siteName": "Math Manti",
+  "siteTitle": "Math Manti – Exercices 1ère Bac SM",
+  "siteSubtitle": "Exercices d'exemple, écrits pour ce dépôt",
+  "siteUrl": "",
+  "basePath": "/",
+  "CONTACT": "",
+  "SITE_DESCRIPTION": "Énoncés d'exercices de mathématiques 1ère Bac SM : filtres par leçon et niveau, séries, entraînement et export PDF.",
+  "LEVELS": {
+    "simpleMax": 8.5,
+    "moyenMax": 12
+  },
+  "SEED": 20261124,
+  "SOURCE_LINKS": [],
+  "TEXTS": {
+    "creditSite": "Source : document d'origine"
+  },
+  "VISIBILITY_NOTE": "SITE_VISIBILITY: 'private' (default: noindex, robots disallow-all, no sitemap), 'unlisted' (noindex, no password; the build prints a warning) or 'public' (indexable + sitemap; the build fails if PERMISSION_NOTE is empty). siteUrl: full public URL without trailing slash (sitemap/robots only). basePath: '/' or '/subfolder/'. Nothing else in the code names a domain.",
+  "showDriveLinks": false
+}

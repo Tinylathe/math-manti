@@ -1,0 +1,63 @@
+---
+import Base from "../../layouts/Base.astro";
+import { base } from "../../lib/site";
+import { TOOLS, CATS } from "../../tools/registry";
+const FEATURED = ["calculatrice-graphique", "cercle-trigonometrique", "applications", "calculatrice-scientifique"].map(s => TOOLS.find(t => t.slug === s)!);
+const LIVE = new Set(["calculatrice-graphique", "cercle-trigonometrique", "tangentes"]);
+const PLOT = new Set(["suites", "geometrie-2d", "transformations", "barycentres", "plan-complexe", "venn", "pascal", "arbre-probabilites", "loi-binomiale", "simulateur"]);
+const NEW = new Set(["composition", "applications", "negation-quantificateurs", "encadrements"]);
+const tag = (s: string) => (NEW.has(s) ? "Nouveau" : LIVE.has(s) ? "Interactif" : PLOT.has(s) ? "Graphique" : "");
+---
+<Base nav="outils/" route="outils" title="Outils mathématiques" description={`${TOOLS.length} outils de calcul qui fonctionnent dans le navigateur, sans connexion une fois téléchargés.`}>
+  <p class="eyebrow">Outils · {TOOLS.length} outils</p>
+  <h1>Outils de <em>calcul</em></h1>
+  <p class="lead">Calculs et visualisations exécutés sur votre appareil. Saisissez vos propres données : ces outils ne sont reliés à aucun exercice.</p>
+  <section class="offline-box" aria-labelledby="off-h" id="offline">
+    <div class="off-text"><h2 id="off-h">Utiliser <em>hors connexion</em></h2>
+      <p class="small" id="off-state" role="status" aria-live="polite">Vérification…</p>
+      <div class="progressbar" hidden id="off-bar"><i></i></div></div>
+    <div class="row-actions">
+      <button class="btn primary" type="button" id="off-dl">Télécharger les outils hors connexion</button>
+      <button class="btn quiet" type="button" id="off-rm" hidden>Supprimer les outils téléchargés</button>
+    </div>
+  </section>
+  <section class="featured" aria-labelledby="feat-h" id="featured">
+    <h2 id="feat-h" class="sr">Outils à la une</h2>
+    {FEATURED.map(t => (
+      <a class="fcard" href={`${base}outils/${t.slug}/`} data-cat={CATS.indexOf(t.cat)}>
+        <span class="fic" aria-hidden="true">{t.icon}</span>
+        <span class="fname">{t.name}</span>
+        <span class="fdesc">{t.desc}</span>
+        {tag(t.slug) && <span class="ttag live">{tag(t.slug)}</span>}
+      </a>
+    ))}
+  </section>
+  <div class="tools-bar">
+    <label for="tool-q" class="sr">Rechercher un outil</label>
+    <input type="search" id="tool-q" placeholder="Rechercher un outil (ex. dérivée, PGCD, cercle…)" autocomplete="off" />
+    <span class="small" id="tool-count" role="status" aria-live="polite"></span>
+  </div>
+  <div class="cchips" role="group" aria-label="Filtrer par catégorie">
+    <button type="button" class="cchip" aria-pressed="true" data-c="">Tous</button>
+    {CATS.map((c, i) => <button type="button" class="cchip" aria-pressed="false" data-c={c} data-cat={i}>{c} <span class="ccount">{TOOLS.filter(t => t.cat === c).length}</span></button>)}
+  </div>
+  {CATS.map((c, ci) => (
+    <section class="tcat" data-cat={ci} data-name={c} aria-labelledby={`cat-${TOOLS.find(t => t.cat === c)!.n}`}>
+      <h2 id={`cat-${TOOLS.find(t => t.cat === c)!.n}`}>{c} <span class="ccount">{TOOLS.filter(t => t.cat === c).length}</span></h2>
+      <ul class="tgrid">
+        {TOOLS.filter(t => t.cat === c).map(t => (
+          <li data-q={`${t.name} ${t.desc} ${t.cat}`.toLowerCase()}>
+            <a class="tcard" href={`${base}outils/${t.slug}/`}>
+              <span class="ticon" aria-hidden="true">{t.icon}</span>
+              {tag(t.slug) && <span class={`ttag ${LIVE.has(t.slug) || NEW.has(t.slug) ? "live" : ""}`}>{tag(t.slug)}</span>}
+              <span class="tname">{t.name}</span>
+              <span class="tdesc">{t.desc}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <p class="empty" id="tool-none" hidden>Aucun outil ne correspond à cette recherche.</p>
+  <script>import "../../tools/ui/directory";</script>
+</Base>

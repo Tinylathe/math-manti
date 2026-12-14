@@ -1,0 +1,17 @@
+---
+import Base from "../../layouts/Base.astro";
+import { classes, inClass, base } from "../../lib/site";
+export function getStaticPaths() {
+  return classes.map(c => ({ params: { cls: c.class.toLowerCase() }, props: { cls: c } }));
+}
+const { cls } = Astro.props;
+const available = inClass(cls.class).length > 0;
+---
+<Base title="Exercices" nav="parcourir/">{available ? <><p id="class-list">Voir <a href={`${base}parcourir/`}>la liste des exercices</a>.</p>
+  <script>import { BASE, IDX } from "../../scripts/data";
+    if (document.getElementById("class-list")) location.replace(BASE + "parcourir/" + IDX + location.search + location.hash);</script></> : <>
+    <h1>{cls.label}</h1>
+    <p>Cette version ne contient pas d’exercices pour ce niveau.</p>
+    <a class="btn" href={base}>Exemples de 1ère Bac SM</a>
+  </>}
+</Base>

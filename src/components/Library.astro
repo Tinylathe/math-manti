@@ -1,0 +1,45 @@
+---
+import Practice from "./Practice.astro";
+import {library,kinds} from "../lib/library";
+import {SCOPES,withScope} from "../lib/classScope";
+import {base,lessonLabel,inLesson} from "../lib/site";
+import "../styles/p5.css";
+interface Props {section:"dictionnaire"|"methodes"}
+const {section}=Astro.props;
+const lists=SCOPES.map(cls=>({cls,entries:library(cls)}));
+---
+<p class="eyebrow">Dictionnaire français–arabe · Méthodes · Atlas</p>
+<h1 id="library">Bibliothèque <em>mathématique</em></h1>
+<div class="fields filters">
+  <label>Terme, méthode ou symbole
+    <input id="lookup" type="search" dir="auto" placeholder="Suite numérique, المشتقة, ∫…" autocomplete="off"/>
+  </label>
+  <label>Ressource
+    <select id="kind" data-default={section==="methodes"?"methode":"tout"}>
+      <option value="tout">Toutes les ressources</option>
+      {Object.entries(kinds).map(([kind,label])=><option value={kind} selected={section==="methodes"&&kind==="methode"}>{label}</option>)}
+    </select>
+  </label>
+  {lists.map(({cls,entries})=><label data-cls={cls} hidden={cls==="2SM"}>Chapitre
+    <select id={"chapter-"+cls}>
+      <option value="">Tous les chapitres</option>
+      {[...new Set(entries.flatMap(e=>e.chapters))].sort((a,b)=>lessonLabel(cls,a).localeCompare(lessonLabel(cls,b),"fr")).map(ch=>
+        <option value={ch}>{lessonLabel(cls,ch)}</option>)}
+    </select>
+  </label>)}
+</div>
+<div class="row-actions"><span id="found" role="status"></span><button type="button" class="btn quiet sm" id="clear-library">Tout afficher</button></div>
+{lists.map(({cls,entries})=><section data-cls={cls} hidden={cls==="2SM"}>
+  <div class="library-grid">
+    {entries.map(e=><article class="p5" id={cls+"-"+e.slug} data-kind={e.kind} data-chapters={e.chapters.join(" ")} data-symbol={e.symbol}
+      data-key={[e.fr,e.ar,e.symbol,e.aliases,...e.chapters.map(ch=>lessonLabel(cls,ch))].join(" ")}>
+      <div class="small">{kinds[e.kind]} {e.symbol&&<bdi class="id" dir="ltr"> · {e.symbol}</bdi>}</div>
+      <h2>{e.fr} · <bdi lang="ar" dir="rtl">{e.ar}</bdi></h2>
+      <p>{e.definition}</p>
+      {e.kind==="atlas"&&<a class="btn quiet" data-sel href={withScope(base+"atlas/?serie="+e.slug,cls)}>Fiche de l’Atlas</a>}
+      {e.refs?<Practice cls={cls} section={section} slug={e.slug} refs={e.refs}/>:
+        e.chapters.filter(ch=>inLesson(cls,ch).length).map(ch=><a class="chapter-link" data-sel href={withScope(base+"parcourir/?l="+ch,cls)}>Exercices · {lessonLabel(cls,ch)}</a>)}
+    </article>)}
+  </div>
+</section>)}
+<p><a href="#library" id="library-top">Retour à la recherche ↑</a></p>

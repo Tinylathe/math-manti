@@ -1,0 +1,12 @@
+---
+import Devoir from "../components/Devoir.astro";
+import "../styles/p5.css";
+import Base from "../layouts/Base.astro";
+---
+<Base title="Espace professeur" nav="professeur/" route="professeur" levelAware description="Composer, décliner et imprimer un devoir personnalisé.">
+  <h1>Espace <em>professeur</em></h1>
+  <p>Préparez votre feuille à partir de la sélection manuelle ou d’un tirage. Toutes les modifications restent dans cet onglet.</p>
+  <Devoir professor />
+  <div id="fview"></div>
+  <script>import "../scripts/feuille";</script>
+</Base>

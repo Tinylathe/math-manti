@@ -1,0 +1,31 @@
+---
+import {concepts} from "../../lib/concepts";
+import {methods} from "../../lib/catalogue";
+import Base from "../../layouts/Base.astro";
+import { records, chapterRows, base } from "../../lib/site";
+import { areaOf, AREA_LABEL } from "../../lib/areas";
+const f = (n: number) => n.toLocaleString("fr-FR");
+const sets = [["1SM", chapterRows("1SM"), ""], ["2SM", chapterRows("2SM"), "c=2SM&"]] as const;
+const n = (c: string) => records.filter(r => r.classes[0] === c).length;
+---
+<Base title="Chapitres" nav="chapitres/" levelAware description="Les chapitres de 1ère et 2ème Bac SM : ouvrez la liste des exercices d'un chapitre.">
+  <nav class="crumbs" aria-label="Fil d'Ariane"><a href={base} data-lv>Accueil</a><span>›</span>Chapitres</nav>
+  <p class="eyebrow" data-cls="1SM">1ère Bac SM · {f(n("1SM"))} exercices</p>
+  <p class="eyebrow" data-cls="2SM" hidden>2ème Bac SM · {f(n("2SM"))} exercices</p>
+  <h1>Choisir un <em>chapitre</em></h1>
+  <p class="lead">Chaque exercice compte dans son chapitre principal : les nombres s'additionnent au total. Pour combiner plusieurs chapitres, utilisez les filtres de <a href={`${base}parcourir/`} data-lv>la liste des exercices</a>.</p>
+  {sets.map(([c, groups, q]) => (
+    <div data-cls={c} hidden={c === "2SM"}>
+      <details class="exmore"><summary>Fiches et méthodes par chapitre</summary>
+        {groups.flatMap(g=>g.rows).map(r=>{
+          const refs=[...concepts.filter(x=>x.refs[c]?.[r.slug]).map(x=>["atlas",x.slug,x.fr]),...methods.filter(x=>x.refs[c]?.[r.slug]).map(x=>["methodes",x.slug,x.name])];
+          return refs.length>0&&<p class="row-actions"><b>{r.label}</b>{refs.map(([path,slug,label])=><a data-sel class="btn quiet sm" href={base+path+"/?"+q+"serie="+slug}>{label}</a>)}</p>
+        })}
+      </details>
+      {groups.map(g => (<><h3 class="gh">{g.name}</h3><div class="tiles">
+        {g.rows.map(r => { const a = areaOf(r.slug); return (
+          <a class={`tile a-${a}`} href={`${base}parcourir/?${q}l=${r.slug}`}><span class="area">{AREA_LABEL[a]}</span><b>{r.label}</b><span class="n">{f(r.main)}{r.main === 0 && c === "2SM" && <span class="prep">Aucun exemple</span>}</span></a>); })}
+      </div></>))}
+    </div>))}
+  <script>import "../../scripts/level";</script>
+</Base>

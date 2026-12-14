@@ -1,0 +1,40 @@
+---
+import Base from "../layouts/Base.astro";
+import FilterPanel from "../components/FilterPanel.astro";
+import ExportDialog from "../components/ExportDialog.astro";
+import { base } from "../lib/site";
+---
+<Base title="Exercices" nav="parcourir/" levelAware description="Exercices d’exemple : filtres par chapitre et niveau, recherche, sélection et export PDF.">
+  <h1>Parcourir les <em>exercices</em></h1>
+  <p class="row-actions" style="margin-bottom:16px"><a class="btn quiet" data-lv data-sel href={base+"chapitres/"}>Choisir un chapitre</a><a class="btn quiet" data-lv data-sel href={base+"methodes/"}>Parcourir par méthode</a></p>
+  <div class="browser" data-mode="browse">
+    <aside><FilterPanel mode="browse" /></aside>
+    <section aria-label="Résultats">
+      <div class="bar">
+        <span class="count" role="status" aria-live="polite"><span id="count">…</span> <span id="count-label">exercices</span></span>
+        <span class="small" id="copy-msg" role="status" aria-live="polite"></span>
+        <span class="sp"></span>
+        <button class="btn sm quiet" type="button" id="copy-filter">Copier le lien</button>
+        <button class="btn sm quiet" type="button" id="pick-all">Sélectionner les résultats</button>
+        <button class="btn sm" type="button" id="export-btn">Exporter les résultats en PDF</button>
+      </div>
+      <div class="active" id="chips" aria-label="Filtres actifs"></div>
+      <ol class="list" id="list"></ol>
+      <div id="sentinel" aria-hidden="true"></div>
+    </section>
+  </div>
+  <div class="seltools" id="basket" inert>
+    <div class="wrap">
+      <strong id="bk-n">0 exercice sur ma feuille</strong>
+      <span class="small" id="copy-msg2" role="status" aria-live="polite"></span>
+      <span class="sp"></span>
+      <button class="btn sm" type="button" id="bk-copy">Copier le lien de ma feuille</button>
+      <button class="btn sm" type="button" id="bk-view">Voir ma feuille</button>
+      <button class="btn sm" type="button" id="bk-clear">Vider ma feuille</button>
+      <a class="btn sm" id="bk-sheet" href="../feuille/">Ouvrir ma feuille</a>
+      <button class="btn sm primary" type="button" id="bk-export">Exporter en PDF</button>
+    </div>
+  </div>
+  <ExportDialog />
+  <script>import "../scripts/listing";</script>
+</Base>

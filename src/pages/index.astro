@@ -1,0 +1,48 @@
+---
+import Base from "../layouts/Base.astro";
+import { records, chapterRows, base } from "../lib/site";
+import { areaOf, AREA_LABEL } from "../lib/areas";
+const hard = (c: string) => records.filter(r => r.classes[0] === c && r.level === "difficile").length;
+const n1 = (c: string) => records.filter(r => r.classes[0] === c).length;
+const groups = chapterRows("1SM");
+const groups2 = chapterRows("2SM");
+const f = (n: number) => n.toLocaleString("fr-FR");
+const SUGG: Record<string, string[]> = { "1SM": ["suite géométrique", "dérivée", "limite", "barycentre", "contraposée", "rotation", "entiers", "u_n+1"], "2SM": ["ln", "suite géométrique", "intégrale", "nombres complexes", "e^x", "équation différentielle", "limite", "arg"] };
+const total = n1("1SM"), total2 = n1("2SM");
+---
+<Base title="" nav="" route="home" levelAware description={`${total} énoncés de mathématiques de 1ère Bac SM : recherche dans les énoncés, chapitres, feuille d'exercices et PDF.`}>
+  <section class="hero" id="hero">
+    <p class="eyebrow" data-cls="1SM">1ère Bac SM · {f(total)} exercices</p>
+    <p class="eyebrow" data-cls="2SM" hidden>{total2 ? `2ème Bac SM · ${f(total2)} exercices` : "2ème Bac SM · Aucun exemple"}</p>
+    <h1>Chercher un <em>énoncé</em></h1>
+    <p class="lead">Un mot, une notion ou une formule dans les énoncés d’exemple.</p>
+    <form class="search" role="search" id="sform"><label class="sr" for="q">Rechercher dans les énoncés</label><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="q" placeholder="dériv, u_n+1, 1SM-S011…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+      <kbd>/</kbd><button type="button" class="clear" aria-label="Effacer la recherche" hidden>×</button></form>
+    {["1SM", "2SM"].map(c => <div class="sugg" data-cls={c} hidden={c === "2SM"} aria-label="Exemples de recherche">{SUGG[c].map(x => <button type="button" class={/[√_^]/.test(x) ? "f" : ""}>{x}</button>)}</div>)}
+  </section>
+  <section id="results" aria-live="polite" aria-busy="false"></section>
+  <div id="browse">
+    <div class="row-actions"><a class="btn quiet" data-lv data-sel href={base+"feuille/?creer=1"}>Créer un devoir</a>
+      <a class="btn quiet" data-lv data-sel href={base+"parcours/"}>Révision et défis</a>
+      <a class="btn quiet" data-lv data-sel href={base+"dictionnaire/"}>Bibliothèque · Lexique, méthodes et Atlas</a>
+    </div>
+    <div class="entries" id="entries" data-hard1={hard("1SM")} data-hard2={hard("2SM")} data-n1={total} data-n2={total2}>
+      <a class="entry" id="daily" href={`${base}parcourir/`} data-lv><span class="k">Exercice du jour</span><b><span class="id" id="daily-id">…</span></b><span class="small" id="daily-sub">Le même pour tous aujourd'hui</span></a>
+      <a class="entry" id="random" href={`${base}parcourir/?o=random&max=10`} data-lv><span class="k">Au hasard</span><b>10 exercices</b><span class="small">Un tirage différent à chaque fois</span></a>
+      <a class="entry" id="hardest" href={`${base}parcourir/?n=difficile&o=diffDesc`} data-lv><span class="k">Pour aller loin</span><b id="hard-n">Les {f(hard("1SM"))} plus difficiles</b><span class="small">Du plus difficile au moins difficile</span></a>
+      <a class="entry" id="all" href={`${base}parcourir/`} data-lv><span class="k">Tout parcourir</span><b id="all-n">{f(total)} exercices</b><span class="small">Filtres, ordre, feuille</span></a>
+    </div>
+    <h2 class="vh">Parcourir par <em>chapitre</em></h2>
+    {[["1SM", groups, ""], ["2SM", groups2, "c=2SM&"]].map(([c, gs, q]: any) => (
+      <div data-cls={c} hidden={c === "2SM"}>
+        {gs.map((g: any) => (<><h3 class="gh">{g.name}</h3><div class="tiles">
+          {g.rows.map((r: any) => { const a = areaOf(r.slug); return (
+            <a class={`tile a-${a}`} href={`${base}parcourir/?${q}l=${r.slug}`}><span class="area">{AREA_LABEL[a]}</span><b>{r.label}</b><span class="n">{f(r.main)}{r.main === 0 && c === "2SM" && <span class="prep">Aucun exemple</span>}</span></a>); })}
+        </div></>))}
+      </div>))}
+    <p class="note" data-cls="1SM">Chaque exercice compte dans son chapitre principal : les nombres s'additionnent au total.</p>
+    <p class="note" data-cls="2SM" hidden>Chaque exercice compte dans son chapitre principal.</p>
+  </div>
+  <script>import "../scripts/home-search";</script>
+</Base>

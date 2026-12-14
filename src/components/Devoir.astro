@@ -1,0 +1,49 @@
+---
+const { professor = false } = Astro.props;
+---
+<details class="p5" id="generator">
+  <summary>Créer un devoir</summary>
+  <form id="recipe" autocomplete="off">
+    <p>Sélection personnalisée pour <strong id="gclass"></strong>. Changez de classe en haut de page. Les énoncés signalés sont exclus du tirage. Réglez la durée et le total dans « Mise en page et barème » avant de générer.</p>
+    <fieldset><legend>Chapitres · disponibilités par niveau</legend>
+      <div class="pool"><b>Chapitre principal</b><b>Simple</b><b>Moyen</b><b>Difficile</b></div>
+      <div id="pool"></div>
+    </fieldset>
+    <div class="fields">
+      <label>Exercices<input name="count" type="number" min="1" value="5" required /></label>
+      <label>Difficulté<select name="mode"><option value="progress">Progression</option><option value="simple">Simple</option><option value="moyen">Moyen</option><option value="difficile">Difficile</option><option value="exact">Répartition exacte</option></select></label>
+      <label>Graine du tirage<input name="seed" type="number" min="0" max="4294967295" value="1" required /></label>
+    </div>
+    <div class="fields" id="exact" hidden>{["Simple","Moyen","Difficile"].map((l,i)=><label>{l}<input name={l.toLowerCase()} type="number" min="0" value={i===1?3:1} required /></label>)}</div>
+    <div class="row-actions"><button class="btn">Générer</button><button class="btn quiet" name="again">Nouveau tirage</button></div>
+    <p id="gerror" role="alert"></p>
+    <div id="proposal" hidden>
+      <div id="sample"></div>
+      <p>Ajouter conserve l’ordre actuel et ignore les identifiants déjà présents et les doublons vérifiés. Le barème est réparti sur toute la feuille.</p>
+      <div class="row-actions"><button type="button" class="btn" id="append">Ajouter</button><button type="button" class="btn quiet" id="instead">Remplacer</button></div>
+    </div>
+  </form>
+</details>
+<details class="p5" id="settings" open={professor}>
+  <summary>Mise en page et barème</summary>
+  <div class="fields">
+    <label>Durée cible (min)<input type="number" min="1" max="9999" id="minutes" value="90" /></label>
+    <label>Total des points<input id="total" inputmode="decimal" value="20" /></label>
+    <label>Espace de réponse<select id="space"><option value="0">Aucun</option><option value="72">2,54 cm</option><option value="144">5,08 cm</option></select></label>
+  </div>
+  <div class="row-actions"><label><input type="checkbox" id="graded" checked={professor} /> Afficher durée et points</label><button class="btn quiet" id="allocate">Répartir les points</button></div>
+  {professor && <section id="rubric">
+    <div class="rubric-title"><strong>Barème par exercice</strong><output id="markSum"></output></div>
+    <p class="small" id="markHelp"></p>
+    <div id="markFields"></div>
+  </section>}
+</details>
+<details class="p5" id="teacherPanel">
+  <summary>En-tête et versions A, B, C</summary>
+  <div class="fields">{[["school","Établissement"],["teacher","Professeur"],["group","Classe"],["day","Date"],["subject","Titre"],["instructions","Consignes"]].map(([id,label])=><label>{label}<input id={id} autocomplete="off" dir="auto" maxlength={id==="instructions"?240:120}/></label>)}</div>
+  <label><input type="checkbox" id="student"/> Ligne pour le nom de l’élève</label>
+  <p>Chaque version conserve le chapitre, le niveau et les points de chaque position. Les exercices verrouillés sont communs. La difficulté exacte peut varier.</p>
+  <div class="fields"><label>Graine des versions<input type="number" id="versionSeed" value="1" /></label><button class="btn quiet" id="makeVersions">Créer trois versions</button></div>
+  <div id="versions" aria-live="polite"></div>
+</details>
+<p id="notice" role="status"></p>

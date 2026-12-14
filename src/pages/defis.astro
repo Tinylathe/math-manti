@@ -1,0 +1,75 @@
+---
+import {base} from "../lib/site";
+import Base from "../layouts/Base.astro";
+import Practice from "../components/Practice.astro";
+import Transfer from "../components/Transfer.astro";
+import {challenges} from "../lib/challenges";
+import {checked} from "../lib/catalogue";
+import {SCOPES} from "../lib/classScope";
+import "../styles/p5.css";
+---
+<Base title="Défis" nav="defis/" levelAware>
+  <h1>Les <em>défis</em></h1>
+  <a class="btn quiet noprint" data-sel data-lv href={base+"parcours/"}>← Parcours de révision</a>
+  <p class="lead">Des exercices difficiles qui associent plusieurs notions. Un nouveau défi chaque lundi, selon la date de votre appareil.</p>
+  {SCOPES.filter(cls=>challenges[cls].length).map(cls=>{
+    const list=challenges[cls].map(([ch,id,title])=>{
+      const [r]=checked(cls,{[ch]:[id]});
+      if(r.level!=="difficile")throw Error(id);
+      return {r,title,ch,id};
+    });
+    return <section data-cls={cls} hidden={cls==="2SM"} class="challenges">
+      <div class="p5 weekly"><p class="eyebrow">Défi de la semaine · {cls}</p><a class="btn quiet" data-weekly></a></div>
+      <div class="fields">
+        <label>Thème<select data-theme><option value="">Tous les thèmes</option>{list.map(({r,ch})=><option value={ch}>{r.chapter}</option>)}</select></label>
+        <label hidden={new Set(list.map(({r})=>r.source||r.document)).size<2}>Source<select data-source><option value="">Toutes les sources</option>{[...new Set(list.map(({r})=>r.source||r.document))].map(name=><option>{name}</option>)}</select></label>
+      </div>
+      <p role="status"></p>
+      <Transfer ids={list.map(x=>x.id)} label="Préparer la série à imprimer"/>
+      {list.map(({r,title,ch,id})=><article class="p5" data-ch={ch} data-origin={r.source||r.document} id={cls+"-"+id} data-id={id}>
+        <h2>{title}</h2><p class="small">{r.document} · {r.credit}</p>
+        <Practice cls={cls} section="defis" slug={id} refs={{[ch]:[id]}}/>
+      </article>)}
+    </section>
+  })}
+  <script>
+    import {weekIndex} from "../lib/challenges";
+    document.querySelectorAll<HTMLElement>(".challenges").forEach(section=>{
+      const cards=[...section.querySelectorAll<HTMLElement>("article")];
+      const weekly=section.querySelector<HTMLAnchorElement>("[data-weekly]")!;
+      const current=cards[weekIndex(new Date(),cards.length)];
+      weekly.textContent=current.querySelector("h2")!.textContent;
+      weekly.href=current.querySelector<HTMLAnchorElement>("[data-practice]")!.href;
+      const theme=section.querySelector<HTMLSelectElement>("[data-theme]")!;
+      const source=section.querySelector<HTMLSelectElement>("[data-source]")!;
+      const transfer=section.querySelector<HTMLElement>(".transfer")!;
+      const initial=new URLSearchParams(location.search);
+      if(section.dataset.cls===document.body.dataset.scope){
+        theme.value=initial.get("theme")||"";source.value=initial.get("source")||"";
+      }
+      function update(){
+        const visible=cards.filter(card=>{
+          card.hidden=!!((theme.value&&theme.value!==card.dataset.ch)||(source.value&&source.value!==card.dataset.origin));
+          return !card.hidden;
+        });
+        transfer.hidden=!visible.length;
+        transfer.querySelector("div")!.hidden=true;
+        transfer.dataset.ids=visible.map(x=>x.dataset.id).join(",");
+        section.querySelector('[role="status"]')!.textContent=visible.length?visible.length+" défi(s) · Difficile":"Aucun défi. Modifiez le thème ou la source.";
+        visible.forEach(card=>{
+          const a=card.querySelector<HTMLAnchorElement>("[data-practice]")!;
+          const url=new URL(a.href), from=new URLSearchParams(url.searchParams.get("from")!);
+          from.set("theme",theme.value);from.set("source",source.value);
+          from.set("ids",transfer.dataset.ids!);url.searchParams.set("from","?"+from);a.href=url.href;
+        });
+        weekly.hash=location.hash;
+      }
+      theme.onchange=source.onchange=()=>{
+        const url=new URL(location.href);
+        url.searchParams.set("theme",theme.value);url.searchParams.set("source",source.value);
+        history.replaceState(null,"",url);update();
+      };
+      window.addEventListener("selchange",update);update();
+    });
+  </script>
+</Base>

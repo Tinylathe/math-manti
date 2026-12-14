@@ -1,0 +1,10 @@
+---
+import Devoir from "../components/Devoir.astro";
+import "../styles/p5.css";
+import Base from "../layouts/Base.astro";
+---
+<Base title="Ma feuille" nav="feuille/" route="feuille" levelAware description="Votre sélection d'exercices : ordre, page de titre et aperçu du PDF.">
+  <Devoir />
+  <div id="fview"></div>
+  <script>import "../scripts/feuille";</script>
+</Base>

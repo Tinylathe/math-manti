@@ -1,0 +1,68 @@
+---
+import Base from "../layouts/Base.astro";
+import Practice from "../components/Practice.astro";
+import {concepts} from "../lib/concepts";
+import {methods} from "../lib/catalogue";
+import {SCOPES,withScope} from "../lib/classScope";
+import {base,lessonLabel,inLesson} from "../lib/site";
+import {TOOLS} from "../tools/registry";
+import katex from "katex";
+import "katex/dist/katex.min.css";
+import "../styles/p5.css";
+---
+<Base title="Atlas mathématique" nav="atlas/" route="atlas" levelAware>
+  <h1>Atlas <em>mathématique</em></h1>
+  <p class="lead">Une fiche par notion, avec ses hypothèses, une formule et un schéma.</p>
+  {SCOPES.map(cls=><section data-cls={cls} hidden={cls==="2SM"}>
+    <div class="fields noprint">
+      <label>Aller à une fiche
+        <select data-jump>
+          <option value="">Choisir une notion</option>
+          {concepts.filter(c=>c.refs[cls]).sort((a,b)=>a.fr.localeCompare(b.fr,"fr")).map(c=><option value={c.slug}>{c.fr}</option>)}
+        </select>
+      </label>
+      <a class="btn quiet" data-sel href={withScope(base+"dictionnaire/?type=atlas",cls)}>Rechercher dans la bibliothèque</a>
+    </div>
+    {concepts.filter(c=>c.refs[cls]).map(c=>{
+      const tool=TOOLS.find(t=>t.slug===c.tool)!;
+      const related=methods.filter(m=>m.refs[cls]&&c.methods.includes(m.slug));
+      return <article class="p5 reference" id={cls+"-"+c.slug}>
+        <p class="eyebrow">{cls} · Atlas mathématique</p>
+        <h2>{c.fr} · <bdi lang="ar" dir="rtl">{c.ar}</bdi></h2>
+        <p class="small">Prérequis · {c.requires}</p>
+        <p>{c.definition}</p>
+        <div class="formula" dir="ltr" set:html={katex.renderToString(c.formula,{displayMode:true})}/>
+        <p>{c.condition}</p>
+        <figure>
+          <svg viewBox="0 0 185 100" role="img" aria-label={c.caption}>
+            <path d={c.diagram} fill="none" stroke="currentColor" stroke-width={c.slug==="suites"?7:2.5} stroke-linecap="round"/>
+          </svg><figcaption>{c.caption}</figcaption>
+        </figure>
+        <div class="row-actions noprint">
+          <button class="btn" data-print>Imprimer cette fiche</button>
+          <a class="btn quiet" href={base+"outils/"+tool.slug+"/"}>Outil · {tool.name}</a>
+          {Object.keys(c.refs[cls]!).filter(ch=>inLesson(cls,ch).length).map(ch=><a data-sel href={withScope(base+"parcourir/?l="+ch,cls)}>{lessonLabel(cls,ch)}</a>)}
+          <a data-sel href={withScope(base+"dictionnaire/?terme="+encodeURIComponent(c.fr),cls)}>Dictionnaire</a>
+          {related.map(m=><a data-sel href={withScope(base+"methodes/?serie="+m.slug,cls)}>{m.name}</a>)}
+        </div>
+        {Object.values(c.refs[cls]!).some(ids=>ids.length) && <h3>Pour pratiquer</h3>}
+        <Practice cls={cls} section="atlas" slug={c.slug} refs={c.refs[cls]!}/>
+      </article>})}
+  </section>)}
+  <script>
+    document.querySelectorAll<HTMLSelectElement>("[data-jump]").forEach(select=>select.onchange=()=>{
+      if(!select.value)return;
+      const url=new URL(location.href);
+      url.searchParams.set("serie",select.value);
+      history.replaceState(null,"",url);
+      document.getElementById(select.closest("section")!.dataset.cls+"-"+select.value)?.scrollIntoView();
+      select.value="";
+    });
+    document.querySelectorAll<HTMLButtonElement>("[data-print]").forEach(btn=>btn.onclick=()=>{
+      const card=btn.closest("article")!;
+      card.classList.add("printing");
+      window.print();
+      card.classList.remove("printing");
+    });
+  </script>
+</Base>

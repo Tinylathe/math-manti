@@ -1,0 +1,54 @@
+---
+import { classes, lessons, records, inClass, recordsOf, chapterRows, DOMAINS } from "../lib/site";
+import { ORDER_LABEL } from "../lib/order";
+const cls = classes.find(c => inClass(c.class).length)!;
+const L = lessons.filter(l => l.class === cls.class);
+const nLesson = (slug: string) => records.filter(r => r.classes.includes(cls.class) && r.lessons[0] === slug).length;
+const SC = ["1SM", "2SM"];
+const nLevel = (k: string, lv: string) => recordsOf(k).filter(r => r.level === lv).length;
+const sources = (k: string) => [...new Set(recordsOf(k).map(r => r.source))].filter(Boolean).sort();
+const nSource = (k: string, s: string) => recordsOf(k).filter(r => r.source === s).length;
+const rows2 = chapterRows("2SM").flatMap(g => g.rows);
+const f = (n: number) => n.toLocaleString("fr-FR");
+const LV: [string, string][] = [["simple", "Simple"], ["moyen", "Moyen"], ["difficile", "Difficile"]];
+---
+<details class="filters-m" id="fdrawer" open>
+  <summary><span>Filtres <span id="fcount"></span></span></summary>
+  <form class="filters" id="filters" aria-label="Filtres" onsubmit="return false">
+    <h3>Recherche</h3>
+    <label for="q" class="sr">Rechercher</label>
+    <input type="search" name="q" id="q" placeholder="Mot, formule ou identifiant…" style="width:100%" />
+    {SC.map(k => (
+      <fieldset class="cls-set" data-cls={k} hidden={k !== "1SM"} disabled={k !== "1SM"}>
+        <h3>Chapitres <button type="button" class="selall" data-all="l">tout</button></h3>
+        {k === "1SM"
+          ? DOMAINS.flatMap(([, slugs]) => slugs).filter(s => L.some(l => l.slug === s)).map(s => {
+              const l = L.find(x => x.slug === s)!;
+              return <label class="opt"><input type="checkbox" name="l" value={s} /> <span>{l.label}</span><span class="c">{f(nLesson(s))}</span></label>;
+            })
+          : rows2.map(r => <label class="opt"><input type="checkbox" name="l" value={r.slug} /> <span>{r.label}{r.main === 0 && <> <span class="prep">Aucun exemple</span></>}</span><span class="c">{f(r.main)}</span></label>)}
+        <h3>Niveaux <button type="button" class="selall" data-all="n">tout</button></h3>
+        {LV.map(([v, t]) => <label class="opt"><input type="checkbox" name="n" value={v} /> <span class={`lv lv-${v}`}>{t}</span><span class="c">{f(nLevel(k, v))}</span></label>)}
+      </fieldset>
+    ))}
+    <h3>Ordre</h3>
+    <label for="o" class="sr">Ordre</label>
+    <select name="o" id="o" style="width:100%">{Object.entries(ORDER_LABEL).map(([k, v]) => <option value={k}>{v}</option>)}</select>
+    <label class="lim"><input type="checkbox" name="lim" id="lim" /> Limiter à <input type="number" name="max" id="max" min="1" max="500" value="10" aria-label="Nombre maximal d'exercices" /></label>
+    {new Set(records.map(r=>r.source)).size > 1 && <>
+    <h3>Source</h3>
+    {SC.map(k => (
+      <fieldset class="cls-set" data-cls={k} hidden={k !== "1SM"} disabled={k !== "1SM"}>
+        {sources(k).map(s => <label class="opt"><input type="checkbox" name="src" value={s} /> <span>{s}</span><span class="c">{f(nSource(k, s))}</span></label>)}
+      </fieldset>
+    ))}
+    </>}
+    {records.some(r=>r.translated) && <>
+    <h3>Langue</h3>
+    <label class="opt"><input type="radio" name="tr" value="" checked /> Toutes langues</label>
+    <label class="opt"><input type="radio" name="tr" value="0" /> Français d'origine</label>
+    <label class="opt"><input type="radio" name="tr" value="1" /> Traduits de l'arabe</label>
+    </>}
+    <p style="margin:14px 0 0"><button type="button" class="btn quiet" id="reset" style="width:100%">Réinitialiser</button></p>
+  </form>
+</details>

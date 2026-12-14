@@ -1,0 +1,17 @@
+---
+import "katex/dist/katex.min.css";
+import Base from "../../layouts/Base.astro";
+import { base } from "../../lib/site";
+import { TOOLS } from "../../tools/registry";
+export function getStaticPaths() { return TOOLS.map(t => ({ params: { slug: t.slug }, props: { t } })); }
+const { t } = Astro.props;
+---
+<Base nav="outils/" route="outils-tool" title={t.name} description={t.desc}>
+  <a class="backlink noprint" href={`${base}outils/`}><svg viewBox="0 0 40 34" width="34" height="29" aria-hidden="true"><path d="M33 27 H16 Q6 27 6 17 V7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M1.5 12 L6 6.5 L10.5 12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Retourner</span></a>
+  <p class="crumbs noprint"><a href={base}>Accueil</a><span>›</span><a href={`${base}outils/`}>Outils</a><span>›</span><span>{t.name}</span></p>
+  <h1>{t.name}</h1>
+  <p class="lead">{t.desc}</p>
+  <div id="tool-root" class="tool-root" data-tool={t.slug} data-mod={t.mod}><p class="small" id="tool-loading" role="status">Chargement de l'outil…</p></div>
+  <noscript><p class="empty">Cet outil nécessite JavaScript.</p></noscript>
+  <script>import "../../tools/ui/loader";</script>
+</Base>

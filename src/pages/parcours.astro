@@ -1,0 +1,43 @@
+---
+import {base} from "../lib/site";
+import Base from "../layouts/Base.astro";
+import Practice from "../components/Practice.astro";
+import Transfer from "../components/Transfer.astro";
+import {paths} from "../lib/paths";
+import {checked} from "../lib/catalogue";
+import {SCOPES} from "../lib/classScope";
+import "../styles/p5.css";
+---
+<Base title="Parcours de révision" nav="parcours/" route="parcours" levelAware>
+  <h1>Parcours de <em>révision</em></h1>
+  <a class="btn quiet noprint" data-sel data-lv href={base+"defis/"}>Défi de la semaine et autres défis →</a>
+  <p class="lead">Les durées sont indicatives. Imprimez la liste pour cocher les étapes sur papier.</p>
+  {SCOPES.filter(cls=>paths[cls].length).map(cls=><section data-cls={cls} hidden={cls==="2SM"}>
+    {paths[cls].map(path=>{
+      const rows=path.stages.flatMap(([, ,refs])=>checked(cls,refs));
+      const ids=rows.map(r=>r.id);
+      if(new Set(ids).size!==ids.length)throw Error(path.slug);
+      return <article class="p5 path" id={cls+"-"+path.slug}>
+        <p class="eyebrow">{cls} · Environ {path.stages.reduce((sum,[,minutes])=>sum+minutes,0)} min · {ids.length} exercices</p>
+        <h2>{path.title}</h2><p>{path.goal}</p>
+        <p class="small">{[...new Set(rows.map(r=>r.chapter))].join(" · ")}</p>
+        <Transfer ids={ids} label="Ouvrir tout le parcours dans Ma feuille"/>
+        <button class="btn quiet noprint" data-checklist>Imprimer la liste</button>
+        {path.stages.map(([name,minutes,refs],i)=><section class="stage">
+          <h3>{i+1}. {name} · {minutes} min</h3>
+          <Practice cls={cls} refs={refs} section="parcours" slug={path.slug} order={ids}/>
+          <Transfer ids={Object.values(refs).flat()} label="Ouvrir cette étape dans Ma feuille"/>
+        </section>)}
+      </article>
+    })}
+  </section>)}
+  <a class="btn quiet noprint" data-lv data-sel href={base+"couverture/"}>Couverture des sélections par chapitre</a>
+  <script>
+    document.querySelectorAll<HTMLButtonElement>("[data-checklist]").forEach(btn=>btn.onclick=()=>{
+      const card=btn.closest("article")!;
+      card.classList.add("printing");
+      window.print();
+      card.classList.remove("printing");
+    });
+  </script>
+</Base>
