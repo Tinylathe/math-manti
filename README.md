@@ -64,6 +64,11 @@ IDs follow the order in the file. If you change the order or chapters, update th
 
 ## How it is built
 
+The homepage now loads a small `home.json` instead of the full catalogue. In a local test with the
+live site's 3,768 exercises, compressed homepage data fell from **106.6 kB to 11.9 kB**. On a simulated
+4G phone connection, the daily exercise appeared in **1.50 s**, down from **2.45 s** (median of three
+visits with an empty cache).
+
 [Astro](https://astro.build/) and TypeScript build the pages. [KaTeX](https://katex.org/) displays formulas,
 MathLive handles maths input, JSXGraph draws graphs and [pdf-lib](https://pdf-lib.js.org/) makes PDFs.
 Made with Claude Code and Codex.
