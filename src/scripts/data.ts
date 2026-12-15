@@ -25,12 +25,13 @@ export const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<
 
 const searchCache = new Map<string, Promise<Prepared>>();
 /** Search index of one class, fetched once on the first search (offline build: window.__SEARCH__[cls]). */
-export function loadSearch(cls: string): Promise<Prepared> {
+export function loadSearch(cls: string, chapters?: { label: string }[]): Promise<Prepared> {
   let p = searchCache.get(cls);
   if (!p) {
     const w = window as any;
     const raw: Promise<SearchIndex> = w.__SEARCH__?.[cls] ? Promise.resolve(w.__SEARCH__[cls]) : fetch(`${BASE}search-${cls}.json`).then(r => r.json());
-    p = Promise.all([raw, loadData()]).then(([S, [, meta]]) => prepare(S, meta.lessons.filter(l => l.class === cls)));
+    const labels = chapters ?? loadData().then(([, meta]) => meta.lessons.filter(l => l.class === cls));
+    p = Promise.all([raw, labels]).then(([S, lessons]) => prepare(S, lessons));
     searchCache.set(cls, p);
   }
   return p;

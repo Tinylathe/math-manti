@@ -1,6 +1,7 @@
 // Home: search in all the statements of the chosen level, entry cards (exercise of the day, random, hardest). State lives in the URL (?q=), nothing is stored.
 import "./level";
-import { BASE, IDX, loadData, loadSearch, esc } from "./data";
+import { BASE, IDX, OFFLINE, loadData, loadSearch, esc } from "./data";
+import { buildHome, type Home } from "../lib/home";
 import { parseQuery, search, snippet, exactId } from "../lib/search";
 import { areaOf } from "../lib/areas";
 import { LEVEL_LABEL } from "../lib/levels";
@@ -12,9 +13,21 @@ const LV = ["simple", "moyen", "difficile"] as const;
 const CLSS: Record<string, string> = { "1SM": "1ère Bac", "2SM": "2ème Bac" };
 const nf = (n: number) => n.toLocaleString("fr-FR");
 const scope = (): Scope => (document.body.dataset.scope as Scope) || "1SM";
-const other = (c: string) => (c === "1SM" ? "2SM" : "1SM");
+const other = (c: string): Scope => (c === "1SM" ? "2SM" : "1SM");
 const href = (id: string) => `${BASE}ex/${id}/${IDX}`;
 const urlFor = (q: string, cls: string) => { const p = new URLSearchParams(); if (cls !== "1SM") p.set("c", cls); if (q) p.set("q", q); return location.pathname + (p.size ? "?" + p : ""); };
+
+async function loadHome(): Promise<Home> {
+  if (!OFFLINE) {
+    try {
+      const response = await fetch(BASE + "home.json");
+      if (response.ok) return await response.json();
+    } catch { /* An older offline cache may only have index.json and meta.json. */ }
+  }
+  const [all, meta] = await loadData();
+  return buildHome(all, meta.lessons);
+}
+const home = loadHome();
 
 let raf = 0, lastRun = 0;
 async function run(typed: boolean) {
@@ -23,16 +36,16 @@ async function run(typed: boolean) {
   history.replaceState(null, "", urlFor(q, cls) + location.hash);
   kbd.hidden = !!input.value; clear.hidden = !input.value; browse.hidden = !!q; hero.classList.toggle("searching", !!q);
   if (!q) { res.innerHTML = ""; return; }
-  const [all, meta] = await loadData();
+  const data = await home;
   if (!input.isConnected || my !== lastRun) return;
-  const ex = exactId(q, all.filter(e => e.c[0] === cls).map(e => e.id));
+  const { items, chapters: L } = data[cls];
+  const ex = exactId(q, items.map(([id]) => id));
   if (typed && ex?.unique) { location.href = href(ex.id)+location.hash; return; }   // an exact ID opens the exercise (never on page load: Back must not loop)
   res.setAttribute("aria-busy", "true");
   res.innerHTML = `<div class="rhead"><span class="small">Chargement de l'index de recherche (une seule fois)…</span></div>${'<div class="skel"></div>'.repeat(3)}`;
-  const S = await loadSearch(cls);
+  const S = await loadSearch(cls, L);
   res.setAttribute("aria-busy", "false");
   if (!input.isConnected || my !== lastRun) return;
-  const L = meta.lessons.filter(l => l.class === cls);
   const hits = search(S, q), toks = parseQuery(q);
   if (hits.length) {
     const row = (i: number, k: number) => {
@@ -48,7 +61,7 @@ async function run(typed: boolean) {
   }
   const oc = other(cls);
   res.innerHTML = `<div class="rhead"><span class="count">0</span><span>exercice en ${CLSS[cls]}</span><span class="small sp">${CLSS[oc]} : recherche…</span></div>`;
-  const n2 = search(await loadSearch(oc), q).length;
+  const n2 = search(await loadSearch(oc, data[oc].chapters), q).length;
   if (!input.isConnected || my !== lastRun) return;
   const h2 = `${location.pathname}?${new URLSearchParams({ ...(oc !== "1SM" ? { c: oc } : {}), q })}`;
   res.innerHTML = `<div class="rhead"><span class="count">0</span><span>exercice en ${CLSS[cls]}</span>${n2 ? `<span class="sep">·</span><a class="other" href="${h2}">${nf(n2)} exercice${n2 > 1 ? "s" : ""} en ${CLSS[oc]} →</a>` : ""}</div>
@@ -57,7 +70,8 @@ async function run(typed: boolean) {
 input.addEventListener("input", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => run(true)); });
 $("#sform").addEventListener("submit", async ev => {
   ev.preventDefault();
-  const [all] = await loadData(); const ex = exactId(input.value, all.filter(e => e.c[0] === scope()).map(e => e.id));
+  const data = await home;
+  const ex = exactId(input.value, data[scope()].items.map(([id]) => id));
   if (ex) { location.href = href(ex.id)+location.hash; return; }
   input.blur(); run(false);
 });
@@ -67,15 +81,15 @@ document.addEventListener("keydown", e => { if (e.key === "/" && !(e.target as H
 
 // entry cards: exercise of the day (hash of the local date over the numerically sorted ids of the level), counts of the level
 async function entries() {
-  const cls = scope(), box = $("#entries"), [all, meta] = await loadData();
-  const ids = all.filter(e => e.c[0] === cls).map(e => e.id).sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
+  const data = await home;
+  const cls = scope(), box = $("#entries"), { items, chapters } = data[cls];
   const d = new Date(), key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   let h = 2166136261; for (const c of key) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
   const daily = $<HTMLAnchorElement>("#daily");
-  if (!ids.length) { daily.hidden = true; } else {
-    daily.hidden = false; const id = ids[h % ids.length], e = all.find(x => x.id === id)!;
+  if (!items.length) { daily.hidden = true; } else {
+    daily.hidden = false; const [id, lesson, level] = items[h % items.length];
     daily.href = withScope(href(id), cls).replace(/\?c=1SM$/, "");
-    $("#daily-id").textContent = id; $("#daily-sub").textContent = `${meta.lessons.find(l => l.class === cls && l.slug === e.l[0])?.label ?? ""} · ${LEVEL_LABEL[e.lv]}`;
+    $("#daily-id").textContent = id; $("#daily-sub").textContent = `${chapters[lesson]?.label ?? ""} · ${LEVEL_LABEL[level]}`;
   }
   const hard = +(box.dataset[cls === "1SM" ? "hard1" : "hard2"] || 0), n = +(box.dataset[cls === "1SM" ? "n1" : "n2"] || 0);
   $("#hard-n").textContent = `Les ${nf(hard)} plus difficiles`; $("#all-n").textContent = `${nf(n)} exercices`;
